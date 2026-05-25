@@ -137,4 +137,35 @@ public function update(UserModel $user): UserModel
 
     return $updatedUser;
 }
+public function getById(UserId $userId): ?UserModel
+{
+    $sql = '
+    SELECT
+        id,
+        name,
+        email,
+        password,
+        role,
+        status,
+        created_at,
+        updated_at
+    FROM users
+    WHERE id = :id
+    LIMIT 1
+    ';
+
+    $statement = $this->pdo->prepare($sql);
+
+    $statement->execute(array(
+        ':id' => $userId->value(),
+    ));
+
+    $row = $statement->fetch();
+
+    if ($row === false) {
+        return null;
+    }
+
+    return $this->mapper->fromRowToModel($row);
+}
 }
