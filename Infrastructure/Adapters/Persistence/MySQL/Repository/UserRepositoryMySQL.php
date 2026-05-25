@@ -221,4 +221,17 @@ public function getAll(): array
 
     return $this->mapper->fromRowsToModels($rows);
 }
+public function delete(UserId $userId): void
+{
+    $sql = '
+    DELETE FROM users
+    WHERE id = :id
+    ';
+
+    $statement = $this->pdo->prepare($sql);
+
+    $statement->execute(array(
+        ':id' => $userId->value(),
+    ));
+}
 }
