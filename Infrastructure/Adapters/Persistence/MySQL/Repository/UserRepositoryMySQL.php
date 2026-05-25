@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../../../../../Application/Ports/Out/SaveUserPort.php';
+require_once __DIR__ . '/../../../../../Application/Ports/Out/UpdateUserPort.php';
+require_once __DIR__ . '/../../../../../Application/Ports/Out/GetUserByIdPort.php';
+require_once __DIR__ . '/../../../../../Application/Ports/Out/GetUserByEmailPort.php';
+require_once __DIR__ . '/../../../../../Application/Ports/Out/GetAllUsersPort.php';
+require_once __DIR__ . '/../../../../../Application/Ports/Out/DeleteUserPort.php';
+
+require_once __DIR__ . '/../Mapper/UserPersistenceMapper.php';
+
+require_once __DIR__ . '/../../../../../Domain/Models/UserModel.php';
+require_once __DIR__ . '/../../../../../Domain/ValueObjects/UserId.php';
+require_once __DIR__ . '/../../../../../Domain/ValueObjects/UserEmail.php';
+
+final class UserRepositoryMySQL implements
+    SaveUserPort,
+    UpdateUserPort,
+    GetUserByIdPort,
+    GetUserByEmailPort,
+    GetAllUsersPort,
+    DeleteUserPort
+{
+    private PDO $pdo;
+    private UserPersistenceMapper $mapper;
+
+    public function __construct(PDO $pdo, UserPersistenceMapper $mapper)
+    {
+        $this->pdo = $pdo;
+        $this->mapper = $mapper;
+    }
+    final class UserRepositoryMySQL implements
+    SaveUserPort,
+    UpdateUserPort,
+    GetUserByIdPort,
+    GetUserByEmailPort,
+    GetAllUsersPort,
+    DeleteUserPort
+{
+    private PDO $pdo;
+    private UserPersistenceMapper $mapper;
+
+    public function __construct(PDO $pdo, UserPersistenceMapper $mapper)
+    {
+        $this->pdo = $pdo;
+        $this->mapper = $mapper;
+    }
+
+    public function save(UserModel $user): UserModel
+    {
+        $dto = $this->mapper->fromModelToDto($user);
+
+        $sql = '
+        INSERT INTO users (
+            id,
+            name,
+            email,
+            password,
+            role,
+            status,
+            created_at,
+            updated_at
+        ) VALUES (
+            :id,
+            :name,
+            :email,
+            :password,
+            :role,
+            :status,
+            NOW(),
+            NOW()
+        )
+        ';
+
+        $statement = $this->pdo->prepare($sql);
+
+        $statement->execute(array(
+            ':id' => $dto->id(),
+            ':name' => $dto->name(),
+            ':email' => $dto->email(),
+            ':password' => $dto->password(),
+            ':role' => $dto->role(),
+            ':status' => $dto->status(),
+        ));
+
+        $savedUser = $this->getById(
+            new UserId($dto->id())
+        );
+
+        if ($savedUser === null) {
+            throw new RuntimeException(
+                'No se pudo recuperar el usuario.'
+            );
+        }
+
+        return $savedUser;
+    }
+}
+}
