@@ -199,4 +199,26 @@ public function getByEmail(UserEmail $email): ?UserModel
 
     return $this->mapper->fromRowToModel($row);
 }
+public function getAll(): array
+{
+    $sql = '
+    SELECT
+        id,
+        name,
+        email,
+        password,
+        role,
+        status,
+        created_at,
+        updated_at
+    FROM users
+    ORDER BY created_at DESC
+    ';
+
+    $statement = $this->pdo->query($sql);
+
+    $rows = $statement->fetchAll();
+
+    return $this->mapper->fromRowsToModels($rows);
+}
 }
