@@ -98,4 +98,43 @@ final class UserRepositoryMySQL implements
         return $savedUser;
     }
 }
+public function update(UserModel $user): UserModel
+{
+    $dto = $this->mapper->fromModelToDto($user);
+
+    $sql = '
+    UPDATE users
+    SET
+        name = :name,
+        email = :email,
+        password = :password,
+        role = :role,
+        status = :status,
+        updated_at = NOW()
+    WHERE id = :id
+    ';
+
+    $statement = $this->pdo->prepare($sql);
+
+    $statement->execute(array(
+        ':id' => $dto->id(),
+        ':name' => $dto->name(),
+        ':email' => $dto->email(),
+        ':password' => $dto->password(),
+        ':role' => $dto->role(),
+        ':status' => $dto->status(),
+    ));
+
+    $updatedUser = $this->getById(
+        new UserId($dto->id())
+    );
+
+    if ($updatedUser === null) {
+        throw new RuntimeException(
+            'No se pudo recuperar el usuario.'
+        );
+    }
+
+    return $updatedUser;
+}
 }
