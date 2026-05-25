@@ -168,4 +168,35 @@ public function getById(UserId $userId): ?UserModel
 
     return $this->mapper->fromRowToModel($row);
 }
+public function getByEmail(UserEmail $email): ?UserModel
+{
+    $sql = '
+    SELECT
+        id,
+        name,
+        email,
+        password,
+        role,
+        status,
+        created_at,
+        updated_at
+    FROM users
+    WHERE email = :email
+    LIMIT 1
+    ';
+
+    $statement = $this->pdo->prepare($sql);
+
+    $statement->execute(array(
+        ':email' => $email->value(),
+    ));
+
+    $row = $statement->fetch();
+
+    if ($row === false) {
+        return null;
+    }
+
+    return $this->mapper->fromRowToModel($row);
+}
 }
